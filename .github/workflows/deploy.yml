@@ -1,0 +1,35 @@
+name: Deploy to GitHub Pages
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check the published portfolio
+        run: |
+          test -s site/index.html
+          test -s site/sitemap-index.xml
+          grep -q 'https://est4ever.github.io/' site/sitemap-index.xml
+          if grep -riE --include='*.html' 'SAMPLE CONTENT|NOT FOR PUBLICATION' site; then exit 1; fi
+      - uses: actions/upload-pages-artifact@v5.0.1
+        with:
+          path: site
+      - id: deployment
+        uses: actions/deploy-pages@v5.0.1

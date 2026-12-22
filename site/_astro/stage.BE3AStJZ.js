@@ -1,0 +1,55 @@
+const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["_astro/particles.Jo_4F0za.js","_astro/three.module.D2zLDC2C.js","_astro/blueprint.O0R1cUAK.js"])))=>i.map(i=>d[i]);
+import{$ as e,Ct as t,H as n,N as r,U as i,V as a,W as o,bt as s,c,ct as l,dt as u,et as d,f,ft as p,gt as m,l as h,n as g,ot as _,s as v,t as y,tt as b,u as x,v as S,xt as C,y as w,z as T}from"./three.module.D2zLDC2C.js";import{n as E,t as D}from"./state.DEYiMrlm.js";import{t as O}from"./ramp.BG2MgT5N.js";import{t as k}from"./preload-helper.DygEbaNj.js";var A={name:`Möbius loop`,view:64,radius:1,wide:.66,thin:.1,tilt:50,spin:200,turn:30,span:3,cut:.22},j=A.span;function M(){let e=A.wide/2,t=A.thin/2,n=t*.86,r=[],i=(e,t,n,i,a)=>{for(let o=0;o<a;o++)r.push([e+(n-e)*o/a,t+(i-t)*o/a])},a=(e,t,i,a)=>{for(let o=0;o<a;o++){let s=i+Math.PI/2*o/a;r.push([e+n*Math.cos(s),t+n*Math.sin(s)])}};return i(e,0,e,t-n,1),a(e-n,t-n,0,7),i(e-n,t,-e+n,t,12),a(-e+n,t-n,Math.PI/2,7),i(-e,t-n,-e,0,1),r}function N(e=320){let t=M(),n=[...t,...t.map(([e,t])=>[-e,-t])],r=n.length,i=new Float32Array(e*r*3);for(let t=0;t<e;t++){let a=t/e*Math.PI*2,o=Math.cos(a/2),s=Math.sin(a/2);for(let e=0;e<r;e++){let[c,l]=n[e],u=A.radius+c*o-l*s,d=(t*r+e)*3;i[d]=u*Math.cos(a),i[d+1]=u*Math.sin(a),i[d+2]=c*s+l*o}}let a=[];for(let t=0;t<e;t++){let n=t===e-1;for(let e=0;e<r;e++){let i=(e+1)%r,o=t*r+e,s=t*r+i,c=n?(e+r/2)%r:(t+1)*r+e,l=n?(i+r/2)%r:(t+1)*r+i;a.push(o,c,s,s,c,l)}}let o=new c;return o.setAttribute(`position`,new v(i,3)),o.setIndex(a),o.computeVertexNormals(),o}function P(e=A.spin){let t=T.degToRad;return new a().makeRotationX(-t(A.tilt)).multiply(new a().makeRotationZ(t(e)))}function F(e){let t=new u,r=new n(new m(40,32,16),new p({side:1,vertexShader:`varying vec3 vDir; void main() { vDir = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,fragmentShader:`varying vec3 vDir; void main() { float h = normalize(vDir).y; vec3 c = mix(vec3(0.015), vec3(0.3, 0.31, 0.33), smoothstep(-0.3, 0.12, h)); c = mix(c, vec3(0.62, 0.61, 0.59), smoothstep(0.12, 0.95, h)); gl_FragColor = vec4(c, 1.0); }`}));t.add(r);let a=(e,r,a,o,s,c,l)=>{let u=new i({color:new f(a).multiplyScalar(o),side:2,toneMapped:!1}),d=new n(new b(e,r),u);d.position.set(s,c,l),d.lookAt(0,0,0),t.add(d)};a(5,2.4,16774890,11,1.5,6,2.5),a(.7,7,14674175,13,-6,.5,2.5),a(.5,6,16777215,6,6,-.5,1),a(9,2,16053231,1.6,0,-1,-7),a(3.5,1.2,16053231,2.6,0,-4.5,5),a(.16,4.5,12582720,5,4,3,4);let o=new y(e),s=o.fromScene(t,.035).texture;return o.dispose(),t.traverse(e=>{let t=e;t.isMesh&&(t.geometry.dispose(),t.material.dispose())}),s}var I=`
+uniform float uTime;
+uniform float uAmp;
+uniform vec3 uPoint;
+uniform float uForce;
+float liquid(vec3 p) {
+  float t = uTime;
+  float a = sin(p.x * 1.7 + t * 0.55 + sin(p.y * 1.3 - t * 0.35) * 1.2);
+  float b = cos(p.y * 2.1 - t * 0.45 + sin(p.z * 1.9 + t * 0.3) * 1.1);
+  float c = sin((p.x + p.y) * 3.3 + t * 0.8) * 0.35;
+  float d = distance(p, uPoint);
+  float ring = exp(-d * d * 3.2) * (0.6 + 0.4 * sin(d * 11.0 - t * 5.0));
+  return (a * b + c) * uAmp + ring * uForce;
+}`;function L(t){let r=new u;r.environment=F(t);let i=new e(28,1,.1,100),a={uTime:{value:0},uAmp:{value:.011},uPoint:{value:new C(9,9,9)},uForce:{value:0}},c=new o({color:16777215,metalness:1,roughness:.1,envMapIntensity:1});c.onBeforeCompile=e=>{Object.assign(e.uniforms,a),e.vertexShader=e.vertexShader.replace(`#include <common>`,`#include <common>\n${I}`).replace(`#include <beginnormal_vertex>`,`
+        vec3 lqT = normalize(abs(normal.y) < 0.99 ? cross(normal, vec3(0.0, 1.0, 0.0)) : cross(normal, vec3(1.0, 0.0, 0.0)));
+        vec3 lqB = cross(normal, lqT);
+        vec3 lq0 = position + normal * liquid(position);
+        vec3 lq1 = position + lqT * 0.02;
+        lq1 += normal * liquid(lq1);
+        vec3 lq2 = position + lqB * 0.02;
+        lq2 += normal * liquid(lq2);
+        vec3 objectNormal = normalize(cross(lq1 - lq0, lq2 - lq0));`).replace(`#include <begin_vertex>`,`vec3 transformed = lq0;`)};let f=new n(N(),c),p=new S;p.add(f),r.add(p);let m=new l,h=new d(new C(0,0,1),0),g=new C,_=new s,v=T.degToRad(A.tilt),y=T.degToRad(A.spin),b=0,x=0,w=0,E=0,D=0;return{scene:r,camera:i,group:p,fit(e,t=.72){i.aspect=e;let n=Math.tan(T.degToRad(i.fov/2));i.position.z=j/(t*2*n*Math.min(1,e)),i.updateProjectionMatrix()},update(e,t){a.uTime.value=e;let n=t?.x??0,r=t?.y??0;b+=(n-b)*.045,x+=(r-x)*.045,p.rotation.set(-v-x*.16,b*.2,y+e/A.turn*Math.PI*2),p.updateMatrixWorld();let o=0;t&&(o=Math.hypot(t.x-E,t.y-D),E=t.x,D=t.y,m.setFromCamera(_.set(t.x,t.y),i),m.ray.intersectPlane(h,g)&&a.uPoint.value.copy(p.worldToLocal(g))),w+=(Math.min(o*14,1)*.035+(t?.008:0)-w)*.08,a.uForce.value=w}}}function R(){let e=document.createElement(`canvas`);e.width=48*O.length,e.height=80;let t=e.getContext(`2d`),n=()=>{t.fillStyle=`#000`,t.fillRect(0,0,e.width,e.height),t.fillStyle=`#fff`,t.font=`600 60px "Geist Mono Variable", ui-monospace, Consolas, monospace`,t.textAlign=`center`,t.textBaseline=`middle`,[...O].forEach((e,n)=>t.fillText(e,n*48+24,42))};n();let i=new x(e);return i.minFilter=r,i.generateMipmaps=!0,document.fonts?.load(`600 60px "Geist Mono Variable"`).then(()=>{n(),i.needsUpdate=!0}),i}function z(e){let t={tScene:{value:null},tGlyphs:{value:R()},uRes:{value:new s(1,1)},uOrigin:{value:new s},uCell:{value:e},uMix:{value:0},uCount:{value:O.length},uAlpha:{value:1}},r=new p({uniforms:t,depthTest:!1,depthWrite:!1,transparent:!0,premultipliedAlpha:!0,toneMapped:!1,vertexShader:`void main() { gl_Position = vec4(position.xy, 0.0, 1.0); }`,fragmentShader:`
+      uniform sampler2D tScene;
+      uniform sampler2D tGlyphs;
+      uniform vec2 uRes;
+      uniform vec2 uOrigin;
+      uniform float uCell;
+      uniform float uMix;
+      uniform float uCount;
+      uniform float uAlpha;
+      float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+      vec3 tone(vec3 x) { // ACES fit, then display gamma
+        x = clamp((x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14), 0.0, 1.0);
+        return pow(x, vec3(1.0 / 2.2));
+      }
+      void main() {
+        vec2 px = gl_FragCoord.xy - uOrigin;
+        vec2 uv = px / uRes;
+        vec4 src = texture2D(tScene, uv);
+        vec4 metal = vec4(tone(src.rgb), src.a);
+
+        vec2 cell = vec2(uCell * 0.6, uCell);
+        vec2 id = floor(px / cell);
+        vec4 mid = texture2D(tScene, (id + 0.5) * cell / uRes);
+        float lum = dot(tone(mid.rgb), vec3(0.299, 0.587, 0.114)) * mid.a;
+        float index = floor(pow(lum, 0.85) * (uCount - 1.0) + 0.5);
+        vec2 g = fract(px / cell);
+        // Explicit gradients: fract() jumps at cell edges would otherwise pick the smallest mip and draw seams.
+        float ink = textureGrad(tGlyphs, vec2((index + g.x) / uCount, g.y), vec2(1.0 / (cell.x * uCount), 0.0), vec2(0.0, 1.0 / cell.y)).r;
+        vec4 glyph = vec4(vec3(0.957, 0.953, 0.937) * ink, ink);
+
+        float flip = step(hash(id) * 0.62 + (1.0 - uv.y) * 0.38 + 0.001, uMix);
+        gl_FragColor = mix(metal, glyph, flip) * uAlpha;
+      }`}),i=new n(new b(2,2),r);i.frustumCulled=!1;let a=new u;return a.add(i),{scene:a,camera:new h,uniforms:t}}var B=(e,t,n)=>{let r=Math.min(1,Math.max(0,(n-e)/(t-e)));return r*r*(3-2*r)};function V(n){let r=document.getElementById(`gl`),i=[...document.querySelectorAll(`[data-stage]`)].map(e=>({el:e,kind:e.dataset.stage,visible:!1,rt:null}));if(!r||!i.length)return;let a;try{a=new g({canvas:r,alpha:!0,antialias:!1,powerPreference:`high-performance`})}catch{return}let o=document.documentElement,s=matchMedia(`(max-width: 47.99rem)`).matches,c=Math.min(devicePixelRatio||1,s?1.5:2);a.setPixelRatio(c),a.setClearColor(0,0),a.autoClear=!1;let l=()=>a.setSize(innerWidth,innerHeight,!1);l(),addEventListener(`resize`,l);let d=L(a),f=z((s?12:16)*c),p=i.find(e=>e.kind===`research`),m=i.find(e=>e.el.querySelector(`[data-glyph-toggle]`)),h=null,v=new u,y=new e(32,1,.1,100),b=new _().setFromRotationMatrix(P()).invert();p&&k(()=>import(`./particles.Jo_4F0za.js`).then(e=>e.createParticles(s?7e3:16e3,n)),__vite__mapDeps([0,1,2])).then(e=>{h=e,v.add(e.root),e.armRig.scale.setScalar(8.4),e.armRig.position.set(.85,-1.4,0),e.armRig.rotation.set(.24,-2.75,0),p.el.dataset.live=``}).catch(e=>console.warn(`Research scene unavailable; static plates remain.`,e));for(let e of i)e.kind!==`research`&&(e.el.dataset.live=``);o.classList.add(`gl`),r.addEventListener(`webglcontextlost`,e=>{e.preventDefault(),o.classList.remove(`gl`)}),r.addEventListener(`webglcontextrestored`,()=>o.classList.add(`gl`));let x=new IntersectionObserver(e=>{for(let t of e){let e=i.find(e=>e.el===t.target);e&&(e.visible=t.isIntersecting)}});i.forEach(e=>x.observe(e.el));let S={x:-1,y:-1,active:!1};addEventListener(`pointermove`,e=>{S.x=e.clientX,S.y=e.clientY,S.active=e.pointerType!==`touch`}),document.addEventListener(`pointerleave`,()=>S.active=!1);let C={},O={x:0,y:0},A={x:document.querySelector(`[data-px]`),y:document.querySelector(`[data-py]`)},j=!0,M=0;function N(e){if(document.hidden||!o.classList.contains(`gl`))return;let n=i.filter(e=>e.visible);if(!n.length){j&&=(a.setScissorTest(!1),a.clear(),!1);return}j=!0;let r=C.time??e,s=innerHeight;a.setScissorTest(!1),a.clear(),a.setScissorTest(!0);for(let e of n){let n=e.el.getBoundingClientRect(),i=Math.max(n.left,0),o=Math.max(n.top,0),l=Math.min(n.right,innerWidth)-i,u=Math.min(n.bottom,s)-o;if(l<=1||u<=1)continue;a.setViewport(n.left,s-n.bottom,n.width,n.height),a.setScissor(i,s-(o+u),l,u);let p=S.active&&S.x>=n.left&&S.x<=n.right&&S.y>=n.top&&S.y<=n.bottom;O.x=(S.x-n.left)/n.width*2-1,O.y=-((S.y-n.top)/n.height*2-1);let g=n.width/n.height;if(e.kind===`research`){if(!h)continue;let e=n.width>=1024?.62:1,t=Math.tan(T.degToRad(y.fov/2)),i=3.7/(1.6*t*Math.min(1,e*g));y.aspect=g,y.position.z=i,y.updateProjectionMatrix(),M+=((p?O.x:0)-M)*.04,h.root.position.x=(1-e)/2*2*t*i*g,h.root.rotation.set(0,Math.sin(r*.21)*.14+M*.22,0),h.setPixelSize(2.5*c*i*Math.max(.8,n.height/900)),h.update(r,D.research,C.pose),a.render(v,y);continue}d.fit(g),d.update(r,p?O:null);let _=1;if(e.kind===`contact`&&h){let t=D.contact;_=e===m?B(.46,.66,t):B(.72,1,t),_<1&&(h.root.position.set(0,0,0),h.root.quaternion.copy(d.group.quaternion).multiply(b),h.setPixelSize(2.5*c*d.camera.position.z*Math.max(.8,n.height/900)),h.update(r,3+B(0,e===m?.46:.7,t),void 0,1-_),a.render(v,d.camera))}if(_>0){let r=Math.max(2,Math.round(n.width*c)),i=Math.max(2,Math.round(n.height*c));e.rt&&e.rt.width===r&&e.rt.height===i||(e.rt?.dispose(),e.rt=new t(r,i,{samples:4,type:w})),a.setRenderTarget(e.rt),a.clear(),a.render(d.scene,d.camera),a.setRenderTarget(null),f.uniforms.tScene.value=e.rt.texture,f.uniforms.uRes.value.set(n.width*c,n.height*c),f.uniforms.uOrigin.value.set(n.left*c,(s-n.bottom)*c);let o=e.kind===`identity`?D.glyph:e===m?1-B(.66,.96,D.contact):0;f.uniforms.uMix.value=Math.max(o,D.pin),f.uniforms.uAlpha.value=_,a.render(f.scene,f.camera)}e===m&&A.x&&A.y&&(A.x.textContent=(p?O.x:0).toFixed(2),A.y.textContent=(p?O.y:0).toFixed(2))}}E.ticker.add(N)}export{V as initStage,P as n,N as t};
